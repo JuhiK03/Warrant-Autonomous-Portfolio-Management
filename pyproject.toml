@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "warrant"
+version = "1.0.0"
+description = "Autonomous portfolio management where no trade executes without a warrant"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1", "pluggy==1.6.0", "iniconfig==2.3.0", "packaging==26.3", "pygments==2.21.0",
+        "colorama==0.4.6; sys_platform == 'win32'"]
+
+[tool.setuptools.package-data]
+warrant = ["dashboard.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]

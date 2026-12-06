@@ -1,0 +1,305 @@
+[
+ {
+  "day": 46,
+  "type": "reclassify",
+  "instrument": "EQ_BANKS_0",
+  "risk": 5,
+  "rating": 0
+ },
+ {
+  "day": 56,
+  "type": "mandate",
+  "account": "C047",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 57,
+  "type": "reclassify",
+  "instrument": "EQ_ENERGY_1",
+  "risk": 5,
+  "rating": 0
+ },
+ {
+  "day": 63,
+  "type": "halt",
+  "instrument": "BOND_ENERGY",
+  "until": 69
+ },
+ {
+  "day": 71,
+  "type": "halt",
+  "instrument": "BOND_PHARMA",
+  "until": 78
+ },
+ {
+  "day": 84,
+  "type": "halt",
+  "instrument": "NOTE_0",
+  "until": 85
+ },
+ {
+  "day": 95,
+  "type": "mandate",
+  "account": "C003",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 98,
+  "type": "halt",
+  "instrument": "EQ_TOBACCO_0",
+  "until": 99
+ },
+ {
+  "day": 103,
+  "type": "reclassify",
+  "instrument": "EQ_METALS_1",
+  "risk": 5,
+  "rating": 0
+ },
+ {
+  "day": 111,
+  "type": "mandate",
+  "account": "C043",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 135,
+  "type": "restrict",
+  "instrument": "GOV_1Y"
+ },
+ {
+  "day": 145,
+  "type": "halt",
+  "instrument": "EQ_BANKS_0",
+  "until": 153
+ },
+ {
+  "day": 146,
+  "type": "reclassify",
+  "instrument": "EQ_PHARMA_0",
+  "risk": 5,
+  "rating": 0
+ },
+ {
+  "day": 151,
+  "type": "reclassify",
+  "instrument": "EQ_FMCG_0",
+  "risk": 4,
+  "rating": 0
+ },
+ {
+  "day": 160,
+  "type": "unrestrict",
+  "instrument": "GOV_1Y"
+ },
+ {
+  "day": 171,
+  "type": "halt",
+  "instrument": "EQ_BANKS_0",
+  "until": 177
+ },
+ {
+  "day": 172,
+  "type": "halt",
+  "instrument": "EQ_PHARMA_1",
+  "until": 175
+ },
+ {
+  "day": 190,
+  "type": "mandate",
+  "account": "C045",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 192,
+  "type": "halt",
+  "instrument": "EQ_AUTO_2",
+  "until": 193
+ },
+ {
+  "day": 227,
+  "type": "reclassify",
+  "instrument": "BOND_AUTO",
+  "risk": 4,
+  "rating": 6
+ },
+ {
+  "day": 239,
+  "type": "halt",
+  "instrument": "NOTE_2",
+  "until": 241
+ },
+ {
+  "day": 260,
+  "type": "halt",
+  "instrument": "EQ_ENERGY_2",
+  "until": 261
+ },
+ {
+  "day": 270,
+  "type": "restrict",
+  "instrument": "BOND_METALS"
+ },
+ {
+  "day": 274,
+  "type": "restrict",
+  "instrument": "EQ_METALS_1"
+ },
+ {
+  "day": 285,
+  "type": "halt",
+  "instrument": "EQ_PHARMA_2",
+  "until": 289
+ },
+ {
+  "day": 293,
+  "type": "halt",
+  "instrument": "EQ_ENERGY_2",
+  "until": 294
+ },
+ {
+  "day": 297,
+  "type": "unrestrict",
+  "instrument": "EQ_METALS_1"
+ },
+ {
+  "day": 302,
+  "type": "unrestrict",
+  "instrument": "BOND_METALS"
+ },
+ {
+  "day": 311,
+  "type": "halt",
+  "instrument": "BOND_METALS",
+  "until": 318
+ },
+ {
+  "day": 312,
+  "type": "halt",
+  "instrument": "EQ_METALS_0",
+  "until": 320
+ },
+ {
+  "day": 322,
+  "type": "halt",
+  "instrument": "BOND_TECH",
+  "until": 329
+ },
+ {
+  "day": 325,
+  "type": "mandate",
+  "account": "C038",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 335,
+  "type": "halt",
+  "instrument": "GOV_1Y",
+  "until": 342
+ },
+ {
+  "day": 337,
+  "type": "halt",
+  "instrument": "EQ_PHARMA_0",
+  "until": 338
+ },
+ {
+  "day": 338,
+  "type": "halt",
+  "instrument": "EQ_FMCG_1",
+  "until": 345
+ },
+ {
+  "day": 348,
+  "type": "restrict",
+  "instrument": "EQ_PHARMA_1"
+ },
+ {
+  "day": 349,
+  "type": "halt",
+  "instrument": "EQ_TOBACCO_2",
+  "until": 356
+ },
+ {
+  "day": 352,
+  "type": "halt",
+  "instrument": "EQ_METALS_2",
+  "until": 359
+ },
+ {
+  "day": 358,
+  "type": "reclassify",
+  "instrument": "EQ_FMCG_0",
+  "risk": 5,
+  "rating": 0
+ },
+ {
+  "day": 372,
+  "type": "unrestrict",
+  "instrument": "EQ_PHARMA_1"
+ },
+ {
+  "day": 401,
+  "type": "mandate",
+  "account": "C040",
+  "changes": {
+   "profile": "CONSERVATIVE",
+   "max_risk": 2,
+   "horizon": 2,
+   "max_equity_bps": 2000,
+   "min_cash_bps": 500,
+   "max_avg_risk_x100": 200,
+   "worst_rating": 2
+  }
+ },
+ {
+  "day": 407,
+  "type": "restrict",
+  "instrument": "NOTE_0"
+ },
+ {
+  "day": 475,
+  "type": "unrestrict",
+  "instrument": "NOTE_0"
+ }
+]

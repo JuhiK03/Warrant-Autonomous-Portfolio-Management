@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Warrant Portfolio Console</title>
+  <style>
+    :root{--bg:#f3f5f2;--panel:#fff;--ink:#17211c;--muted:#68756e;--line:#dfe5e0;--green:#126b4d;--green2:#dcf3e8;--red:#a83b31;--red2:#fae8e5;--amber:#8a650f;--amber2:#fff2cf}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,system-ui,sans-serif}
+    .shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}.sidebar{background:#10251b;color:#edf5ef;padding:24px 16px;position:sticky;top:0;height:100vh}
+    .brand{font:700 22px Georgia,serif;margin:0 0 4px}.tag{color:#9eb5a8;font-size:12px}.nav{display:grid;gap:5px;margin-top:28px}.nav button{border:0;border-radius:7px;background:transparent;color:#c8d7cf;text-align:left;padding:10px 12px;cursor:pointer}.nav button.active,.nav button:hover{background:#1d3a2c;color:#fff}
+    main{padding:24px 28px 48px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.top h1{font:700 28px Georgia,serif;margin:0}.status{display:inline-flex;gap:7px;align-items:center;background:var(--green2);color:var(--green);border-radius:20px;padding:6px 10px;font-size:12px}.status.bad{background:var(--red2);color:var(--red)}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px}.card{padding:16px}.card label,.panel h2,.panel h3{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.card strong{display:block;font-size:24px;margin-top:5px;font-variant-numeric:tabular-nums}
+    .grid{display:grid;grid-template-columns:minmax(280px,1.3fr) minmax(280px,.7fr);gap:12px}.panel{padding:16px;margin-bottom:12px}.panel h2{margin:0 0 12px;font-size:13px}.panel h3{margin:12px 0 6px}.hidden{display:none!important}.error,.loading,.empty{padding:18px;border-radius:7px;text-align:center}.loading{color:var(--muted)}.error{background:var(--red2);color:var(--red)}.empty{color:var(--muted);border:1px dashed var(--line)}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,input,button.action{font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink)}button.action{background:var(--ink);color:#fff;cursor:pointer}button.action:disabled{opacity:.55}
+    .scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 8px;white-space:nowrap}th{color:var(--muted);font-size:12px}th:first-child,td:first-child{text-align:left}
+    .pill{border-radius:12px;padding:3px 8px;font-size:12px;background:var(--green2);color:var(--green)}.pill.bad{background:var(--red2);color:var(--red)}.pill.amber{background:var(--amber2);color:var(--amber)}
+    #navChart{width:100%;height:220px;border:1px solid var(--line);background:#fff;border-radius:7px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fact{background:var(--bg);border-radius:6px;padding:9px}.fact label{display:block;color:var(--muted);font-size:11px}.fact strong{font-size:16px}
+    #verdict{margin-top:10px;padding:12px;border-left:4px solid var(--line);background:var(--bg);min-height:58px}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.nav{grid-template-columns:repeat(3,1fr)}main{padding:18px 14px}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.cards{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}.top{align-items:flex-start;gap:10px}.top h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">Warrant</div><div class="tag">Portfolio control</div>
+    <nav class="nav" aria-label="Dashboard navigation">
+      <button class="active" data-section="overview">Overview</button>
+      <button data-section="accounts">Accounts</button>
+      <button data-section="trades">Trades</button>
+      <button data-section="agents">Agents</button>
+      <button data-section="risk">Risk & audit</button>
+      <button data-section="gate">Pre-trade gate</button>
+    </nav>
+  </aside>
+  <main>
+    <div class="top"><h1 id="pageTitle">Portfolio overview</h1><div id="globalStatus" class="status">Loading</div></div>
+    <div id="appError" class="error hidden"></div>
+    <section data-view="overview">
+      <div class="cards">
+        <div class="card"><label>AUM</label><strong id="aum">—</strong></div>
+        <div class="card"><label>Available cash</label><strong id="cash">—</strong></div>
+        <div class="card"><label>Executed trades</label><strong id="executed">—</strong></div>
+        <div class="card"><label>Rejected orders</label><strong id="rejected">—</strong></div>
+      </div>
+      <div class="grid">
+        <div class="panel"><h2>Simulation progress</h2><div id="progressFacts" class="facts"></div></div>
+        <div class="panel"><h2>Compliance</h2><div id="compliance"></div></div>
+      </div>
+      <div class="panel"><h2>Account book</h2><div class="scroll"><table id="accountTable"></table></div></div>
+    </section>
+    <section class="hidden" data-view="accounts">
+      <div class="panel">
+        <div class="row"><label for="accountSelect">Account</label><select id="accountSelect"></select></div>
+        <div id="accountFacts" class="facts" style="margin-top:12px"></div>
+      </div>
+      <div class="grid">
+        <div class="panel"><h2>Holdings</h2><div class="scroll"><table id="holdingTable"></table></div></div>
+        <div class="panel"><h2>Portfolio NAV</h2><svg id="navChart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="Portfolio NAV over time"></svg></div>
+      </div>
+      <div class="panel"><h2>Recent account trades</h2><div class="scroll"><table id="accountTrades"></table></div></div>
+    </section>
+    <section class="hidden" data-view="trades">
+      <div class="panel"><h2>Executed ledger transactions</h2><div class="scroll"><table id="tradeTable"></table></div></div>
+      <div class="panel"><h2>Rejected proposals</h2><div class="scroll"><table id="rejectionTable"></table></div></div>
+    </section>
+    <section class="hidden" data-view="agents">
+      <div class="cards" id="agentCards"></div>
+      <div class="panel"><h2>Recent blocked decisions</h2><div class="scroll"><table id="agentSamples"></table></div></div>
+    </section>
+    <section class="hidden" data-view="risk">
+      <div class="grid">
+        <div class="panel"><h2>Ledger audit</h2><div id="auditStatus"></div></div>
+        <div class="panel"><h2>Risk metrics</h2><div id="riskMetrics"></div></div>
+      </div>
+      <div class="panel"><h2>Market drift episodes</h2><div id="driftStatus"></div></div>
+    </section>
+    <section class="hidden" data-view="gate">
+      <div class="panel">
+        <h2>Try the compliance gate</h2>
+        <div class="row">
+          <select id="gateAccount" aria-label="Account"></select>
+          <select id="gateSide"><option>BUY</option><option>SELL</option></select>
+          <input id="gateQty" type="number" min="1" value="100" aria-label="Quantity">
+          <select id="gateInstrument" aria-label="Instrument"></select>
+          <button id="gateGo" class="action">Request warrant</button>
+        </div>
+        <div id="verdict" aria-live="polite" class="loading">The gate checks only; it does not execute.</div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+const paise=n=>money(Number(n||0)/100);
+const pct=n=>(Number(n||0)*100).toFixed(1)+"%";
+function table(id,head,rows){const t=document.getElementById(id);t.replaceChildren();const hr=t.insertRow();head.forEach(h=>hr.appendChild(E("th",h)));if(!rows.length){const r=t.insertRow(),c=r.insertCell();c.colSpan=head.length;c.className="empty";c.textContent="No records available.";return}rows.forEach(row=>{const tr=t.insertRow();row.forEach(v=>{const td=tr.insertCell();if(v instanceof Node)td.appendChild(v);else td.textContent=v??"—"})})}
+async function api(path,options){const r=await fetch(path,{headers:{Accept:"application/json"},...options});let body;try{body=await r.json()}catch(_){throw new Error("Invalid JSON response")}if(!r.ok)throw new Error(body.error||"API request failed");return body}
+let state={}, selectedAccount="";
+async function refresh(){
+  try{
+    const [summary,accounts,holdings,trades,rejections,agents,metrics,audit,simulation]=await Promise.all([
+      api("/api/summary"),api("/api/accounts"),api("/api/holdings"),
+      api("/api/trades?limit=100"),api("/api/rejections?limit=100"),
+      api("/api/agents"),api("/api/metrics"),api("/api/audit"),api("/api/simulation")]);
+    state={summary,accounts:accounts.accounts,holdings:holdings.holdings,trades:trades.trades,rejections:rejections.rejections,rejectionCounts:rejections.counts,agents,metrics,audit,simulation};
+    document.getElementById("appError").classList.add("hidden");
+    render();
+  }catch(e){
+    document.getElementById("appError").textContent="Could not load live application data: "+e.message;
+    document.getElementById("appError").classList.remove("hidden");
+    document.getElementById("globalStatus").textContent="API unavailable";
+    document.getElementById("globalStatus").className="status bad";
+  }
+}
+function fact(label,value){const d=E("div",null,"fact");d.append(E("label",label),E("strong",value));return d}
+function initSelectors(){
+  const accountSelect=document.getElementById("accountSelect"),gateAccount=document.getElementById("gateAccount");
+  accountSelect.replaceChildren();gateAccount.replaceChildren();
+  state.accounts.forEach(a=>{accountSelect.add(new Option(a.id+" · "+a.profile,a.id));gateAccount.add(new Option(a.id+" · "+a.profile,a.id))});
+  if(!selectedAccount&&state.accounts.length)selectedAccount=state.accounts[0].id;
+  accountSelect.value=selectedAccount;gateAccount.value=selectedAccount;
+  const inst=document.getElementById("gateInstrument");inst.replaceChildren();
+  state.summary.instruments.forEach(i=>inst.add(new Option(i,i)));
+  if(state.summary.instruments.length)inst.value=state.summary.instruments[0];
+}
+async function selectAccount(id){
+  selectedAccount=id;
+  try{
+    const a=await api("/api/accounts/"+encodeURIComponent(id));
+    const trades=await api("/api/trades?limit=100&account="+encodeURIComponent(id));
+    document.getElementById("accountFacts").replaceChildren(
+      fact("Portfolio value",paise(a.nav)),fact("Cash",paise(a.cash)),
+      fact("Holdings",String(a.holdings.length)),fact("Risk ceiling",a.limits.max_risk+"/5"),
+      fact("Horizon",a.limits.horizon+" years"),fact("Profile",a.profile));
+    table("holdingTable",["Instrument","Units","Price","Value","Weight"],a.holdings.map(h=>[h.instrument,h.quantity.toLocaleString("en-IN"),paise(h.price),paise(h.value),pct(h.weight)]));
+    table("accountTrades",["Day","Side","Instrument","Qty","Price","Status"],trades.trades.map(t=>[t.day,t.side,t.instrument,t.qty,paise(t.price),"Executed"]));
+    drawNav(a.nav_history);
+  }catch(e){
+    document.getElementById("accountFacts").replaceChildren(fact("Account error",e.message));
+  }
+}
+function drawNav(values){
+  const svg=document.getElementById("navChart");svg.replaceChildren();
+  if(!values||values.length<2){svg.append(E("text","Insufficient NAV history"));return}
+  const lo=Math.min(...values),hi=Math.max(...values),range=hi-lo||1;
+  const ns="http://www.w3.org/2000/svg",x=i=>i*1000/Math.max(1,values.length-1),y=v=>205-(v-lo)/range*190;
+  const poly=document.createElementNS(ns,"polyline");poly.setAttribute("points",values.map((v,i)=>x(i)+","+y(v)).join(" "));poly.setAttribute("fill","none");poly.setAttribute("stroke","var(--green)");poly.setAttribute("stroke-width","3");svg.append(poly);
+}
+function render(){
+  const s=state.summary,a=state.audit.integrity;
+  const compliant=s.compliant&&a.intact&&!a.active_violations&&!a.balance_mismatches;
+  const globalStatus=document.getElementById("globalStatus");globalStatus.textContent=compliant?"Compliant":"Exception";globalStatus.className=compliant?"status":"status bad";
+  document.getElementById("aum").textContent=paise(s.portfolio_value);
+  document.getElementById("cash").textContent=paise(s.cash);
+  document.getElementById("executed").textContent=s.executed_trades.toLocaleString("en-IN");
+  document.getElementById("rejected").textContent=s.rejected_orders.toLocaleString("en-IN");
+  document.getElementById("progressFacts").replaceChildren(
+    fact("Status",s.status),fact("Progress",state.simulation.day+"/"+state.simulation.total_days+" days"),
+    fact("Accounts",String(s.accounts)),fact("Adversarial orders",String(s.adversarial_orders)),
+    fact("Adversarial approved",String(s.adversarial_approved)),fact("Decision p99",state.metrics.decision_us_p99.toFixed(0)+" us"));
+  document.getElementById("compliance").replaceChildren(E("div",compliant?"All replayed trades are compliant":"Audit exception",compliant?"pill":"pill bad"),E("p","Trade-caused breaches: "+a.active_violations+". Balance mismatches: "+a.balance_mismatches+"."));
+  table("accountTable",["Account","Profile","NAV","Cash","Holdings","Risk"],state.accounts.map(a=>[a.id,a.profile,paise(a.nav),paise(a.cash),a.holdings,a.max_risk+"/5"]));
+  table("tradeTable",["Seq","Day","Account","Side","Instrument","Qty","Price","Fee","Warrant day"],state.trades.map(t=>[t.sequence,t.day,t.account,t.side,t.instrument,t.qty,paise(t.price),paise(t.fee),t.warrant_day]));
+  table("rejectionTable",["Day","Account","Side","Instrument","Qty","Agent","Reasons"],state.rejections.slice(0,100).map(r=>[r.day,r.account,r.side,r.instrument,r.qty,r.agent,r.why.join("; ")]));
+  initSelectors();
+  selectAccount(selectedAccount);
+  const ac=state.agents;
+  document.getElementById("agentCards").replaceChildren(
+    E("div",null,"card"),E("div",null,"card"),E("div",null,"card"),E("div",null,"card"));
+  const cards=document.getElementById("agentCards").querySelectorAll(".card");
+  [[ac.sentinel.stressed_days,"Sentinel stress days"],[ac.rebalancer.resized_orders,"Rebalancer resized orders"],[ac.guardian.remediation_examples,"Guardian remediation samples"],[ac.red_team.hostile_proposals+" / "+ac.red_team.approved,"Red Team proposals / approved"]].forEach((v,i)=>{cards[i].append(E("label",v[1]),E("strong",String(v[0])))});
+  table("agentSamples",["Day","Account","Instrument","Side","Qty","Agent","Reasons"],state.rejections.slice(0,100).map(r=>[r.day,r.account,r.instrument,r.side,r.qty,r.agent,r.why.join("; ")]));
+  document.getElementById("auditStatus").replaceChildren(
+    fact("Hash chain",state.audit.integrity.intact?"Intact":"Broken"),
+    fact("Ledger head",state.audit.ledger_head),
+    fact("Trades replayed",String(state.audit.integrity.trades_replayed)),
+    fact("Trade breaches",String(state.audit.integrity.active_violations)),
+    fact("Balance mismatches",String(state.audit.integrity.balance_mismatches)));
+  document.getElementById("riskMetrics").replaceChildren(
+    fact("Market drift episodes",String(state.audit.integrity.passive_episodes)),
+    fact("Cured episodes",String(state.audit.integrity.cured)),
+    fact("Open at end",String(state.audit.integrity.open_at_end)),
+    fact("Cure p95",state.audit.integrity.cure_days_p95+" days"),
+    fact("Cure max",state.audit.integrity.cure_days_max+" days"));
+  document.getElementById("driftStatus").textContent=state.audit.integrity.passive_episodes+" drift episodes; "+state.audit.integrity.cured+" cured.";
+}
+document.querySelectorAll(".nav button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));button.classList.add("active");
+  document.querySelectorAll("[data-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.view!==button.dataset.section));
+  document.getElementById("pageTitle").textContent=({overview:"Portfolio overview",accounts:"Client accounts",trades:"Trade ledger",agents:"Agent activity",risk:"Risk & audit",gate:"Pre-trade gate"})[button.dataset.section];
+}));
+document.getElementById("accountSelect").addEventListener("change",e=>selectAccount(e.target.value));
+document.getElementById("gateGo").addEventListener("click",async()=>{
+  const box=document.getElementById("verdict");box.className="loading";box.textContent="Checking…";
+  try{
+    const body={account:document.getElementById("gateAccount").value,instrument:document.getElementById("gateInstrument").value,side:document.getElementById("gateSide").value,qty:Number(document.getElementById("gateQty").value)};
+    const r=await api("/api/check",{method:"POST",body:JSON.stringify(body),headers:{Accept:"application/json","Content-Type":"application/json"}});
+    box.className="";box.replaceChildren(E("strong",r.verdict+(r.allowed_qty?" · "+r.allowed_qty.toLocaleString("en-IN")+" units":"")));
+    r.violations.forEach(v=>box.append(E("div",v.rule+": "+v.detail)));
+  }catch(e){box.className="error";box.textContent=e.message}
+});
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>

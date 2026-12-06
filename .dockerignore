@@ -1,0 +1,7 @@
+.git
+.venv
+out
+**/__pycache__
+.pytest_cache
+guidelines.txt
+VIT X Yubi Assignment  (1).pdf

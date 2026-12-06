@@ -1,0 +1,9 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target test -t warrant-test . && docker run --rm warrant-test
+      - run: docker build -t warrant . && timeout 180 docker run --rm warrant
