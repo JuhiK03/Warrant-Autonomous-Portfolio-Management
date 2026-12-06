@@ -15,7 +15,7 @@ stress:         ## 20 unseen markets
 
 docker:
 	docker build -t warrant .
-	docker run --rm -p 8000:8000 -v warrant-data:/app/out warrant
+	docker run --rm -p 8000:8000 -v warrant-data:/app/out warrant python run.py serve
 
 clean:
 	rm -rf out .venv .pytest_cache

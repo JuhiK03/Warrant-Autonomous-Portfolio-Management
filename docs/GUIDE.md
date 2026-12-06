@@ -26,7 +26,7 @@ Open `http://127.0.0.1:8000`.
 
 ```bash
 docker build -t warrant .
-docker run --rm -p 8000:8000 -v warrant-data:/app/out warrant
+docker run --rm -p 8000:8000 -v warrant-data:/app/out warrant python run.py serve
 ```
 
 Stop with `Ctrl+C`. The named volume preserves SQLite at `/app/out/ledger.db`.

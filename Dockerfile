@@ -2,7 +2,7 @@ FROM python:3.12.11-slim AS base
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 ENV WARRANT_HOST=0.0.0.0 WARRANT_PORT=8000 WARRANT_DB=/app/out/ledger.db
-COPY run.py pyproject.toml requirements.txt ./
+COPY run.py pyproject.toml ./
 COPY src ./src
 COPY data ./data
 
@@ -23,5 +23,5 @@ EXPOSE 8000
 VOLUME ["/app/out"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
   CMD ["python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('WARRANT_PORT','8000')+'/health',timeout=3).read()"]
-CMD ["python", "run.py", "serve"]
-#CMD ["python", "run.py", "run"]
+#CMD ["python", "run.py", "serve"]
+CMD ["python", "run.py", "run"]
