@@ -11,6 +11,6 @@ jobs:
         run: docker build -t warrant . && timeout 180 docker run --rm warrant
       - name: Dashboard serves
         run: |
-          docker run -d --name w -p 8000:8000 warrant python run.py serve
+          docker run -d --name warrant-app -p 8000:8000 warrant python run.py serve
           for i in $(seq 1 60); do curl -fs localhost:8000/health && break || sleep 3; done
           curl -fs localhost:8000/api/audit
