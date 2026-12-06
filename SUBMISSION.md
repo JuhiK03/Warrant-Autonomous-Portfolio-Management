@@ -5,7 +5,7 @@
 - **Candidate Name:** Juhi Laxmikant Khaitan
 - **Institution & Roll Identifier:** VIT Chennai | 23BRS1365
 - **GitHub Repository Link:** https://github.com/JuhiK03/Warrant-Autonomous-Portfolio-Management
-- **Target Commit Hash:** 
+- **Target Commit Hash:** f416ef65726260408a2261a82ea718cc62ab183d
 
 ## 1. Problem Definition
 
